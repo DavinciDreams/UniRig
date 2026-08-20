@@ -3,25 +3,28 @@ from torch.optim import Optimizer
 from lightning.pytorch import LightningModule
 from lightning.pytorch.callbacks import BasePredictionWriter
 
-from .ar import ARSystem, ARWriter
-from .skin import SkinSystem, SkinWriter
-
 def get_system(**kwargs) -> LightningModule:
     MAP = {
-        'ar': ARSystem,
-        'skin': SkinSystem,
+        'ar': ('.ar', 'ARSystem'),
+        'skin': ('.skin', 'SkinSystem'),
     }
     __target__ = kwargs['__target__']
     assert __target__ in MAP, f"expect: [{','.join(MAP.keys())}], found: {__target__}"
     del kwargs['__target__']
-    return MAP[__target__](**kwargs)
+    import importlib
+    module_name, class_name = MAP[__target__]
+    module = importlib.import_module(module_name, package=__package__)
+    return getattr(module, class_name)(**kwargs)
 
 def get_writer(**kwargs) -> BasePredictionWriter:
     MAP = {
-        'ar': ARWriter,
-        'skin': SkinWriter,
+        'ar': ('.ar', 'ARWriter'),
+        'skin': ('.skin', 'SkinWriter'),
     }
     __target__ = kwargs['__target__']
     assert __target__ in MAP, f"expect: [{','.join(MAP.keys())}], found: {__target__}"
     del kwargs['__target__']
-    return MAP[__target__](**kwargs)
+    import importlib
+    module_name, class_name = MAP[__target__]
+    module = importlib.import_module(module_name, package=__package__)
+    return getattr(module, class_name)(**kwargs)

@@ -25,6 +25,6 @@ trainer:
   max_epochs: 1
   num_nodes: 1
   devices: 1
-  precision: bf16-mixed
-  accelerator: gpu
+  precision: 32
+  accelerator: cpu
   strategy: auto
